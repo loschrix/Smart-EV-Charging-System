@@ -1,16 +1,26 @@
 import { CircleAlert, RotateCw } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useLocale } from '@/i18n';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 
+const SLOW_AFTER_MS = 5000;
+
+/** The free hosting plan sleeps when idle, so a slow first answer is explained. */
 export function LoadingState({ className }: { className?: string }) {
   const { t } = useLocale();
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div role="status" aria-label={t('common.loading')}>
       <Skeleton className={cn('h-40', className)} />
+      {isSlow && <p className="text-muted-foreground mt-3 text-sm">{t('common.slow')}</p>}
     </div>
   );
 }

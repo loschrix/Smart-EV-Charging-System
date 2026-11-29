@@ -11,6 +11,7 @@ export const en = {
     ukTime: 'All times are UK time',
     retry: 'Try again',
     loading: 'Loading',
+    slow: 'The server is waking up. The first visit can take up to a minute.',
     hours: '{{count}} h',
     clean: 'Clean energy',
     nonClean: 'Other sources',

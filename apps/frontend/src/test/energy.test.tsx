@@ -78,6 +78,13 @@ describe('energy mix page', () => {
     expect(await screen.findByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
+  it('explains a slow start of the server', async () => {
+    renderApp('/energy', { 'GET /api/energy/mix': never });
+    expect(
+      await screen.findByText(/server is waking up/, {}, { timeout: 8000 }),
+    ).toBeInTheDocument();
+  });
+
   it('recovers through the retry button', async () => {
     let calls = 0;
     renderApp('/energy', {

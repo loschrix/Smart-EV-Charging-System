@@ -13,6 +13,7 @@ export const pl: Translation = {
     ukTime: 'Wszystkie godziny w czasie brytyjskim',
     retry: 'Spróbuj ponownie',
     loading: 'Ładowanie',
+    slow: 'Serwer się budzi. Pierwsze wejście może potrwać do minuty.',
     hours: '{{count}} h',
     clean: 'Czysta energia',
     nonClean: 'Pozostałe źródła',
