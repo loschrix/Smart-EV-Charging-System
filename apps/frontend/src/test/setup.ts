@@ -1,10 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, configure } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterEach, beforeEach, vi } from 'vitest';
 import i18next from '@/i18n';
-
-// Pages load lazily, which takes longer than the default second on a busy machine.
-configure({ asyncUtilTimeout: 5000 });
 
 beforeEach(async () => {
   localStorage.clear();
@@ -22,4 +20,8 @@ beforeEach(async () => {
 });
 
 // Not automatic, because Vitest runs without global test functions here.
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // Toasts live outside React, so one test could otherwise see the message of another.
+  toast.dismiss();
+});

@@ -4,8 +4,12 @@ import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import { App } from '@/App';
 import { createQueryClient } from '@/lib/queries';
+// Loaded up front, so the time of a lazy import never counts against a test's timeout.
+import '@/pages/charging-page';
+import '@/pages/energy-page';
+import '@/pages/reservations-page';
 
-interface Reply {
+export interface Reply {
   status?: number;
   body: unknown;
 }

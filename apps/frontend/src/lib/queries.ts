@@ -55,7 +55,10 @@ function useReservationMutation<TInput, TResult>(mutationFn: (input: TInput) => 
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['reservations'] }),
+    // Not awaited: a refreshed list can remove the button that still has to show its message.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['reservations'] });
+    },
   });
 }
 

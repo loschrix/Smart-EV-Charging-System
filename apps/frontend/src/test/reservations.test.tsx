@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { Reservation } from '@clearcharge/shared';
 import { describe, expect, it } from 'vitest';
 import { reservation, stations } from './fixtures';
-import { fail, type Handlers, never, ok, renderApp } from './render-app';
+import { fail, type Handlers, never, ok, renderApp, type Reply } from './render-app';
 
 /** A tiny in-memory backend, so tests see the list refresh after a change. */
 function server(initial: Reservation[] = [], overrides: Handlers = {}): Handlers {
@@ -138,6 +138,19 @@ describe('managing reservations', () => {
     expect(await screen.findByText('Reservation cancelled')).toBeInTheDocument();
     expect(await screen.findByText('No upcoming reservations')).toBeInTheDocument();
     expect(screen.getByText('History (1)')).toBeInTheDocument();
+  });
+
+  it('confirms a cancellation even when the list refreshes before the calendar', async () => {
+    const slowCalendar = () => new Promise<Reply>((resolve) => setTimeout(resolve, 500, ok([])));
+    renderApp(
+      '/reservations',
+      server([reservation()], { 'GET /api/reservations/occupancy': slowCalendar }),
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Cancel reservation/ }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, cancel it' }));
+    expect(await screen.findByText('No upcoming reservations')).toBeInTheDocument();
+    expect(await screen.findByText('Reservation cancelled')).toBeInTheDocument();
   });
 
   it('explains a failed cancellation', async () => {
