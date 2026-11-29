@@ -1,0 +1,196 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f5f7f3;
+  --foreground: #12241b;
+  --card: #ffffff;
+  --muted: #e9eee8;
+  --muted-foreground: #55655c;
+  --border: #dbe3da;
+  --input: #8a998f;
+  --primary: #0b6b45;
+  --primary-foreground: #ffffff;
+  --accent: #dff2e6;
+  --accent-foreground: #0a4d33;
+  --destructive: #b3261e;
+  --warning: #fdf1d6;
+  --warning-foreground: #6b4700;
+  --ring: #0b6b45;
+
+  --fuel-wind: #257de0;
+  --fuel-biomass: #f47230;
+  --fuel-hydro: #00b894;
+  --fuel-solar: #f2a600;
+  --fuel-nuclear: #ee7fac;
+  --fuel-gas: #8d958f;
+  --fuel-imports: #aab1ac;
+  --fuel-coal: #6f7771;
+  --fuel-other: #c6ccc8;
+
+  --clean-1: #82bd9c;
+  --clean-2: #56a37a;
+  --clean-3: #2f875b;
+  --clean-4: #146a44;
+  --clean-5: #064c30;
+
+  --station-0: #257de0;
+  --station-1: #f47230;
+  --station-2: #00b894;
+  --station-3: #6a4ce2;
+  --station-4: #8d958f;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0d1411;
+  --foreground: #e7efe9;
+  --card: #161f1a;
+  --muted: #202b25;
+  --muted-foreground: #9db0a5;
+  --border: #2a3730;
+  --input: #64766c;
+  --primary: #4fc08a;
+  --primary-foreground: #06170f;
+  --accent: #173a29;
+  --accent-foreground: #b4ecce;
+  --destructive: #ff8a80;
+  --warning: #3a2e12;
+  --warning-foreground: #f6d58b;
+  --ring: #4fc08a;
+
+  --fuel-wind: #338ced;
+  --fuel-biomass: #e76624;
+  --fuel-hydro: #00a888;
+  --fuel-solar: #d28e05;
+  --fuel-nuclear: #e24d8b;
+  --fuel-gas: #7a857e;
+  --fuel-imports: #626c66;
+  --fuel-coal: #969f99;
+  --fuel-other: #4c5650;
+
+  --clean-1: #2b6b4c;
+  --clean-2: #37855f;
+  --clean-3: #4aa377;
+  --clean-4: #68c294;
+  --clean-5: #93e0b7;
+
+  --station-0: #338ced;
+  --station-1: #e76624;
+  --station-2: #00a888;
+  --station-3: #9887ef;
+  --station-4: #7a857e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-ring: var(--ring);
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Missing data looks like an empty hatched slot, never like a low value. */
+.no-data {
+  background: repeating-linear-gradient(-45deg, var(--muted) 0 3px, transparent 3px 6px);
+}
+
+/* FullCalendar follows the theme through its own variables. */
+.fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-today-bg-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  --fc-now-indicator-color: var(--destructive);
+  --fc-button-bg-color: transparent;
+  --fc-button-border-color: var(--border);
+  --fc-button-text-color: var(--foreground);
+  --fc-button-hover-bg-color: var(--muted);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: var(--accent);
+  --fc-button-active-border-color: var(--border);
+  --fc-list-event-hover-bg-color: var(--muted);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-small-font-size: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: var(--accent-foreground);
+}
+
+.fc .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fc .fc-button {
+  text-transform: capitalize;
+}
+
+.fc .fc-list-empty {
+  background: transparent;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1rem;
+}
+
+.fc .fc-v-event {
+  color: var(--foreground);
+  border-width: 1.5px;
+  border-left-width: 4px;
+}
+
+.fc .fc-v-event .fc-event-main {
+  color: var(--foreground);
+}
+
+.fc .fc-list-day-cushion {
+  background: var(--muted);
+}
