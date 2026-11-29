@@ -1,11 +1,29 @@
-# ClearCharge
+# ⚡ ClearCharge
+
+[![Live app](https://img.shields.io/badge/Live_app-Vercel-black)](https://smart-ev-charging-system-nine.vercel.app)
+[![API](https://img.shields.io/badge/API-Swagger-85ea2d)](https://clearcharge-api.onrender.com/api/docs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![React](https://img.shields.io/badge/React-19-61dafb)
+![NestJS](https://img.shields.io/badge/NestJS-11-e0234e)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169e1)
 
 Web app for electric car drivers. It shows how green Great Britain's electricity is today and over
 the next two days, finds the cleanest time to charge, and lets you reserve a charging station.
 
 Built for the Codibly IT Academy 2026 recruitment assignment.
 
-> **Live app:** not deployed yet. The configuration is ready, see [docs/deployment.md](docs/deployment.md).
+<p align="center">
+  <img src="docs/demo.gif" alt="From the dashboard through the energy mix and the best charging window to a reservation, its calendar entry and its cancellation, in dark mode and in Polish" width="900" />
+  <br>
+  <em>Recorded on the live app with real forecast data.</em>
+</p>
+
+| What              | Address                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| App               | [smart-ev-charging-system-nine.vercel.app](https://smart-ev-charging-system-nine.vercel.app) |
+| API documentation | [clearcharge-api.onrender.com/api/docs](https://clearcharge-api.onrender.com/api/docs)       |
+
+The free backend plan sleeps when idle, so **the first visit can take up to a minute**.
 
 ## Screenshots
 
@@ -16,6 +34,26 @@ Built for the Codibly IT Academy 2026 recruitment assignment.
 | Energy mix, dark mode, Polish                      | Reservations                                       |
 | -------------------------------------------------- | -------------------------------------------------- |
 | ![Energy mix](docs/screenshots/energy-dark-pl.png) | ![Reservations](docs/screenshots/reservations.png) |
+
+## Assignment requirements
+
+| Requirement                                                                | Where and how                                                                                                        |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| TypeScript frontend and Node.js backend as separate applications, monorepo | [`apps/frontend`](apps/frontend), [`apps/backend`](apps/backend)                                                     |
+| Relational database in the cloud                                           | PostgreSQL on Neon                                                                                                   |
+| Average share of every source and of clean energy for three days           | [`daily-mix.ts`](apps/backend/src/energy/domain/daily-mix.ts)                                                        |
+| Best window, 1 to 6 full hours, over two days, may cross midnight          | [`best-window.ts`](apps/backend/src/energy/domain/best-window.ts)                                                    |
+| At least 3 stations, seeded, available from the API                        | 4 stations in [`seed.ts`](apps/backend/prisma/seed.ts), `GET /api/chargers`                                          |
+| Reserve a chosen station, view and cancel reservations                     | [`reservations.service.ts`](apps/backend/src/reservations/reservations.service.ts)                                   |
+| Not in the past, 1 to 6 full hours                                         | Checked in the form and in the API; the duration also in the database                                                |
+| No overlaps on one station, different stations independent                 | [Exclusion constraint](apps/backend/prisma/migrations/20261129130000_prevent_overlapping_reservations/migration.sql) |
+| Three days shown so that the cleanest one is obvious                       | Dashboard and Energy mix: badge, ribbon, comparison with today                                                       |
+| Clear result of the best window                                            | Best time: start, end, share, reason, chart                                                                          |
+| Reservation form, list with cancelling, calendar, clear messages           | Reservations                                                                                                         |
+| Incomplete or unavailable external API handled                             | [Incomplete data](#energy-calculations)                                                                              |
+| Backend and frontend tests, choice explained                               | [Tests](#tests)                                                                                                      |
+| Deployed                                                                   | Links above                                                                                                          |
+| README with local setup, decisions and extras                              | [Run it locally](#run-it-locally), [Decisions](#decisions), [Extras](#extras)                                        |
 
 ## Run it locally
 
@@ -173,16 +211,24 @@ never reveals it. Adding real accounts means replacing `CurrentUserId` in the ba
 
 ## Decisions
 
-| Decision                                               | Reason                                                                                         |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Monorepo with a shared contract                        | Types, limits and error codes exist once for both applications                                 |
-| PostgreSQL exclusion constraint                        | Correct under concurrency, with any client                                                     |
-| Zod for validation                                     | One schema validates requests, types the form and documents Swagger                            |
-| UK time everywhere                                     | Stations and the forecast are in Great Britain. A driver in Poland sees the hour on site       |
-| Start on any minute in the API, half hours in the form | The assignment limits only the duration. Half hours match the forecast                         |
-| Calendar starts today                                  | Past days cannot be booked                                                                     |
-| `embedded-postgres`                                    | Tests and local work use a real PostgreSQL without Docker. SQLite has no exclusion constraints |
-| NestJS 11, TypeScript 5.9, Prisma 7                    | Newest versions that work with Jest and typescript-eslint and are stable                       |
+| Decision                                                | Reason                                                                                         |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Monorepo with a shared contract                         | Types, limits and error codes exist once for both applications                                 |
+| PostgreSQL exclusion constraint                         | Correct under concurrency, with any client                                                     |
+| "Two consecutive days" means tomorrow and the day after | The assignment says _two consecutive days_ of forecast. Today is already partly past           |
+| `DELETE` changes the status instead of removing the row | The slot is free at once and the driver keeps a history                                        |
+| NestJS                                                  | Clear modules and layers, dependency injection, Swagger                                        |
+| Prisma with hand-written SQL where needed               | Typed queries, while constraints stay in plain SQL migrations                                  |
+| TanStack Query                                          | Caching, retries and refreshing after a change without own state code                          |
+| FullCalendar, Recharts                                  | Mature calendar with time zones, charts that follow the theme                                  |
+| Native selects, radio buttons and date input            | Accessible and good on phones without extra code                                               |
+| Neon, Render, Vercel                                    | Free plans and a deploy on every push                                                          |
+| Zod for validation                                      | One schema validates requests, types the form and documents Swagger                            |
+| UK time everywhere                                      | Stations and the forecast are in Great Britain. A driver in Poland sees the hour on site       |
+| Start on any minute in the API, half hours in the form  | The assignment limits only the duration. Half hours match the forecast                         |
+| Calendar starts today                                   | Past days cannot be booked                                                                     |
+| `embedded-postgres`                                     | Tests and local work use a real PostgreSQL without Docker. SQLite has no exclusion constraints |
+| NestJS 11, TypeScript 5.9, Prisma 7                     | Newest versions that work with Jest and typescript-eslint and are stable                       |
 
 ## Tests
 
@@ -209,12 +255,14 @@ Tests focus on what would hurt users when wrong:
 - Everyone's occupied slots in the calendar, without owners
 - Colour-blind safe chart palette, numbers also in a table, keyboard and screen reader support
 - Dashboard statistics
+- An explanation when the server takes long to wake up
 - Responsive layout with a bottom bar on phones
 
 ## Known limitations
 
 - No authentication, see [Identity](#identity). Clearing browser data loses access to reservations.
 - No rate limiting, so a script could fill the calendar.
+- The free backend plan sleeps when idle. The app explains the wait.
 - The cache lives in memory, so every backend instance has its own.
 - In the hour repeated in October the form always means the first one.
 - Reservations cannot be edited. Cancel and book again.

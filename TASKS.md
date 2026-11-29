@@ -21,12 +21,9 @@ Scope comes from the Codibly IT Academy 2026 assignment. Decisions are explained
 - [x] Swagger, health check, CORS
 - [x] README with decisions
 - [x] Deployment configuration
-
-## Remaining, needs the owner's accounts
-
-- [ ] Push to GitHub
-- [ ] Neon database, Render backend, Vercel frontend: [docs/deployment.md](docs/deployment.md)
-- [ ] Put the live address into README.md
+- [x] Code on GitHub
+- [x] Deployed: Neon, Render, Vercel, see [docs/deployment.md](docs/deployment.md)
+- [x] Checked in a browser on the live app: mix, best window, reservation, conflict, cancelling
 
 ## Optional extras
 
@@ -45,4 +42,6 @@ Scope comes from the Codibly IT Academy 2026 assignment. Decisions are explained
 - [x] The forecast ends about 48 h ahead, so the last day is partial
 - [x] Summer time: GB days start at 23:00 UTC and can have 46 or 50 intervals
 - [x] Concurrent inserts under an exclusion constraint can deadlock
+- [x] A slow network hid the cancellation message, found on the live app
+- [x] Notifications covered the language and theme switches
 - [x] The Prisma adapter shifts timestamps when the database is not in UTC

@@ -1,7 +1,12 @@
 # Deployment
 
-Nothing is deployed yet: it needs accounts on GitHub, Neon, Render and Vercel. All four have free
-plans. The configuration below is ready.
+The app runs on Neon, Render and Vercel:
+
+- app: https://smart-ev-charging-system-nine.vercel.app
+- API: https://clearcharge-api.onrender.com/api/health
+
+Render and Vercel deploy every push to `main`. The steps below repeat the setup from scratch.
+All services have free plans.
 
 ## 1. GitHub
 
