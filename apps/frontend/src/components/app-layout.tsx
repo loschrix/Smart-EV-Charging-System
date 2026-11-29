@@ -100,7 +100,15 @@ export function AppLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <Toaster theme={isDark ? 'dark' : 'light'} position="top-right" richColors closeButton />
+      {/* Below the header, so a message never covers the language and theme switches. */}
+      <Toaster
+        theme={isDark ? 'dark' : 'light'}
+        position="top-right"
+        offset={{ top: 76 }}
+        mobileOffset={{ top: 76 }}
+        richColors
+        closeButton
+      />
     </div>
   );
 }

@@ -19,6 +19,10 @@ test('a driver reserves, sees and cancels a charging session', async ({ page }) 
   await reserve(page, 3, '10:00');
   await expect(page.getByText('Reserved: Kings Cross Hub')).toBeVisible();
 
+  // The message must not cover the controls in the header.
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click({ timeout: 2000 });
+  await expect(page.locator('html')).toHaveClass(/dark/, { timeout: 1000 });
+
   const upcoming = page.getByRole('region', { name: 'Upcoming' });
   await expect(upcoming.getByText('Kings Cross Hub')).toBeVisible();
   const calendar = page.getByTestId('calendar');
