@@ -1,0 +1,25 @@
+# Render Blueprint for the backend. The database lives in Neon, the frontend on Vercel.
+services:
+  - type: web
+    name: clearcharge-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Migrations run here because pre-deploy commands need a paid plan. The seed is idempotent.
+    buildCommand: >-
+      corepack enable &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @clearcharge/backend... build &&
+      pnpm db:migrate &&
+      pnpm db:seed
+    startCommand: node apps/backend/dist/main.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
