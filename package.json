@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "test:e2e": "pnpm --filter @clearcharge/e2e e2e",
+    "test:e2e": "pnpm build && pnpm --filter @clearcharge/e2e e2e",
     "db:start": "node scripts/local-postgres.mjs",
     "db:migrate": "pnpm --filter @clearcharge/backend db:migrate",
     "db:seed": "pnpm --filter @clearcharge/backend db:seed"
